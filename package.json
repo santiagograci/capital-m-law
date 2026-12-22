@@ -39,5 +39,10 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "wrangler": "^4.177.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261217.1": true,
+    "esbuild@0.28.2": true,
+    "unrs-resolver@1.12.2": true
   }
 }
