@@ -1,8 +1,8 @@
 import { readMediaUpload } from "@/lib/media-store";
 
 /**
- * Serves staff-uploaded images from `storage/uploads`.
- * Filenames are random UUIDs → content is immutable → cache forever.
+ * Serves staff-uploaded images from the BLOB_BUCKET R2 bucket (`uploads/`).
+ * New filenames are random UUIDs, so their content is immutable.
  */
 export async function GET(_req: Request, ctx: RouteContext<"/api/uploads/[file]">) {
   const { file } = await ctx.params;

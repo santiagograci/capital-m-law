@@ -1,7 +1,11 @@
-import { list, type ListBlobResultBlob } from "@vercel/blob";
-import { unstable_cache } from "next/cache";
-
 export const revalidate = 86400; // 24 horas (ISR)
+
+/** Shape shared by R2 objects and the pure gallery mapper below. */
+export interface GalleryBlob {
+  url: string;
+  pathname: string;
+  size: number;
+}
 
 export interface GalleryPhoto {
   url: string;
@@ -82,7 +86,7 @@ export const photos: GalleryPhoto[] = [
 ];
 
 export function mapBlobsToGalleryPhotos(
-  blobs: ListBlobResultBlob[]
+  blobs: GalleryBlob[]
 ): GalleryPhoto[] {
   const validBlobs = blobs.filter(
     (b) =>
@@ -159,30 +163,4 @@ export function mapBlobsToGalleryPhotos(
   });
 
   return [...baseCards, ...extraBlobs];
-}
-
-const fetchCachedGalleryBlobs = unstable_cache(
-  async (): Promise<GalleryPhoto[]> => {
-    const token = process.env.BLOB_READ_WRITE_TOKEN;
-    if (!token) {
-      return photos;
-    }
-
-    try {
-      const response = await list({
-        prefix: "gallery/",
-        token,
-      });
-      return mapBlobsToGalleryPhotos(response.blobs);
-    } catch (error) {
-      console.warn("[gallery] Fallback to local gallery photos:", error);
-      return photos;
-    }
-  },
-  ["vercel-blob-gallery-list"],
-  { revalidate: 86400, tags: ["gallery-blobs", "life-moments"] }
-);
-
-export async function getGalleryPhotos(): Promise<GalleryPhoto[]> {
-  return fetchCachedGalleryBlobs();
 }

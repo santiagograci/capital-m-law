@@ -333,7 +333,7 @@ export function HomePageView({
               ? galleryBlobs.find((b) => {
                   const blobName = b.pathname.split("/").pop()?.toLowerCase() ?? "";
                   return (
-                    b.url.startsWith("http") &&
+                    b.url !== moment.image &&
                     (blobName === fileName || blobName.startsWith(baseName))
                   );
                 })

@@ -2,7 +2,7 @@ import { HomePageView } from "@/components/home/home-page-view";
 import { getActiveTeamMembers } from "@/lib/team/queries";
 import { getActiveLifeMoments } from "@/lib/life/queries";
 import { getPostSummaries } from "@/lib/blog/queries";
-import { getGalleryPhotos } from "@/data/gallery";
+import { getGalleryPhotos } from "@/lib/gallery";
 
 export const revalidate = 86400; // 24 horas (ISR)
 

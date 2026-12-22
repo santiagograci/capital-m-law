@@ -6,12 +6,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "build:worker": "opennextjs-cloudflare build",
+    "preview:worker": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "r2:migrate:local": "node scripts/migrate-to-r2.mjs --local",
+    "r2:migrate:remote": "node scripts/migrate-to-r2.mjs --remote"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@vercel/analytics": "^2.0.1",
-    "@vercel/blob": "^2.8.2",
+    "@opennextjs/cloudflare": "1.20.15",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.0",
     "framer-motion": "^14.8.0",
@@ -33,6 +37,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.2",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.177.0"
   }
 }

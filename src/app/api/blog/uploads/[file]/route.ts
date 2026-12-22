@@ -1,8 +1,8 @@
 import { readUpload } from "@/lib/blog/store";
 
 /**
- * Serves staff-uploaded cover images from `storage/blog-uploads`.
- * Filenames are random UUIDs → content is immutable → cache forever.
+ * Serves staff-uploaded cover images from the BLOB_BUCKET R2 bucket (`blog-uploads/`).
+ * New filenames are random UUIDs, so their content is immutable.
  */
 export async function GET(_req: Request, ctx: RouteContext<"/api/blog/uploads/[file]">) {
   const { file } = await ctx.params;

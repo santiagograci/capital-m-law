@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Camera, MapPin, User } from "lucide-react";
 import { BlogHeader } from "@/components/blog/blog-header";
 import { Footer } from "@/components/Footer";
-import { getGalleryPhotos } from "@/data/gallery";
+import { getGalleryPhotos } from "@/lib/gallery";
 import { getActiveLifeMoments } from "@/lib/life/queries";
 
 export const revalidate = 86400; // 24 horas (ISR)
@@ -31,7 +31,7 @@ export default async function LifeAtCapitalMPage() {
               ? galleryItems.find((b) => {
                   const blobName = b.pathname.split("/").pop()?.toLowerCase() ?? "";
                   return (
-                    b.url.startsWith("http") &&
+                    b.url !== moment.image &&
                     (blobName === fileName || blobName.startsWith(baseName))
                   );
                 })
