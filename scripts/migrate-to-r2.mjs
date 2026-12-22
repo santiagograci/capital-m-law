@@ -78,7 +78,7 @@ function encodeKey(key) {
 function targetForLegacyPathname(pathname) {
   const normalized = pathname.replace(/^\/+/, "");
   if (normalized.startsWith("gallery/")) {
-    return { key: normalized, url: `/api/gallery/${encodeKey(normalized.slice("gallery/".length))}` };
+    return { key: normalized, url: `/api/uploads/${encodeKey(normalized.slice("gallery/".length))}` };
   }
   if (normalized.startsWith("uploads/")) {
     return { key: normalized, url: `/api/uploads/${encodeURIComponent(normalized.slice("uploads/".length))}` };

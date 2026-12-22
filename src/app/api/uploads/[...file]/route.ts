@@ -1,12 +1,12 @@
-import { readMediaUpload } from "@/lib/media-store";
+import { readUploadedImage } from "@/lib/media-store";
 
 /**
- * Serves staff-uploaded images from the BLOB_BUCKET R2 bucket (`uploads/`).
- * New filenames are random UUIDs, so their content is immutable.
+ * Serves R2 images through one canonical public route.
+ * uploads/<path> is checked first; gallery/<path> is the fallback.
  */
-export async function GET(_req: Request, ctx: RouteContext<"/api/uploads/[file]">) {
+export async function GET(_req: Request, ctx: RouteContext<"/api/uploads/[...file]">) {
   const { file } = await ctx.params;
-  const upload = await readMediaUpload(file);
+  const upload = await readUploadedImage(file);
   if (!upload) return new Response("Not found", { status: 404 });
 
   return new Response(new Uint8Array(upload.body), {

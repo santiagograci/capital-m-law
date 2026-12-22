@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   compress: true,
   images: {
+    // Cloudflare Workers cannot run Next's on-demand image optimizer reliably.
+    // Serve the R2-backed image URLs directly from <Image> instead.
+    unoptimized: true,
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 31536000,
     deviceSizes: [640, 750, 1080, 1200, 1920],

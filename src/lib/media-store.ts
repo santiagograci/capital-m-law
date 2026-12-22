@@ -26,11 +26,38 @@ export async function saveMediaUpload(file: File): Promise<string> {
   return `/api/uploads/${name}`;
 }
 
+function isSafeUploadSegment(segment: string): boolean {
+  return (
+    segment.length > 0 &&
+    segment.length <= 512 &&
+    segment !== "." &&
+    segment !== ".." &&
+    !segment.includes("/") &&
+    !segment.includes("\\") &&
+    !segment.includes("\0")
+  );
+}
+
+/**
+ * Resolves one canonical public URL under /api/uploads/.
+ * New admin uploads live under uploads/; gallery objects keep their gallery/
+ * R2 prefix but are served through this same public route.
+ */
+export async function readUploadedImage(
+  segments: string[],
+): Promise<{ body: Uint8Array; type: string } | null> {
+  if (segments.length === 0) return null;
+  if (!isSafeImageFilename(segments[segments.length - 1])) return null;
+  if (!segments.slice(0, -1).every(isSafeUploadSegment)) return null;
+
+  const path = segments.join("/");
+  return (await readR2Image(`${UPLOAD_PREFIX}/${path}`)) ?? readR2Image(`gallery/${path}`);
+}
+
 export async function readMediaUpload(
   name: string,
 ): Promise<{ body: Uint8Array; type: string } | null> {
-  if (!isSafeImageFilename(name)) return null;
-  return readR2Image(`${UPLOAD_PREFIX}/${name}`);
+  return readUploadedImage([name]);
 }
 
 export async function deleteMediaUpload(url: string | null): Promise<void> {

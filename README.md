@@ -29,6 +29,8 @@ Variables locales principales (ver también `.env.local`, que no se versiona):
 | `ASSETS` | Assets estáticos automático de OpenNext | Recursos de `.open-next/assets` |
 | `WORKER_SELF_REFERENCE` | Service binding al propio Worker `capital-m-law` | Revalidación interna de OpenNext |
 
+Next.js usa `images.unoptimized: true` porque el optimizador `/_next/image` no es fiable en este Worker; las imágenes se sirven directamente desde R2 mediante `/api/uploads/...` o desde los assets estáticos.
+
 No hacen falta D1, KV, Queues ni otro bucket R2 para los datos de la aplicación. Si el Worker ya existe con otro nombre, cambia `name` y `services[0].service` en `wrangler.jsonc` para que coincidan.
 
 Pasos para el entorno remoto:
@@ -53,7 +55,7 @@ npm run deploy          # compila y despliega
 
 ## Migración de Vercel Blob a R2
 
-El script `scripts/migrate-to-r2.mjs` sube los JSON con los mismos nombres (`_db/blog-posts.json`, `_db/team-members.json`, `_db/life-moments.json`), conserva su estructura y reescribe las URLs de fotos antiguas de Vercel Blob hacia las rutas locales de la app (`/api/uploads/...` o `/api/gallery/...`). También sube todas las fotos exportadas antes de los JSON. Es idempotente.
+El script `scripts/migrate-to-r2.mjs` sube los JSON con los mismos nombres (`_db/blog-posts.json`, `_db/team-members.json`, `_db/life-moments.json`), conserva su estructura y reescribe las URLs de fotos antiguas de Vercel Blob hacia la ruta pública única de imágenes (`/api/uploads/...`). También sube todas las fotos exportadas antes de los JSON. Es idempotente.
 
 Por defecto usa el snapshot exportado de la tienda anterior en `.r2-migration/legacy` (ignorado por git). Si no existe, usa los seeds de `content/`.
 
@@ -67,8 +69,8 @@ Antes de `--remote` hay que autenticarse con Wrangler y crear el bucket. El scri
 ### Claves en R2
 
 - `_db/blog-posts.json`, `_db/team-members.json`, `_db/life-moments.json`: documentos JSON.
-- `uploads/<archivo>`: fotos de equipo, galería Life, portadas subidas desde el editor y fotos históricas migradas. Se sirven por `/api/uploads/[file]`.
+- `uploads/<archivo>`: fotos de equipo, galería Life, portadas subidas desde el editor y fotos históricas migradas. Se sirven por `/api/uploads/[...file]`.
 - `blog-uploads/<uuid>.<ext>`: portadas subidas por la acción del blog. Se sirven por `/api/blog/uploads/[file]`.
-- `gallery/<ruta>`: fotos listadas por la galería. Se sirven por `/api/gallery/[...key]`.
+- `gallery/<ruta>`: fotos listadas por la galería. Se sirven por la misma ruta pública `/api/uploads/[...file]`; `/api/gallery/[...key]` solo redirige con 308 por compatibilidad.
 
 El endpoint `/api/reviews` no usa R2 ni Vercel Blob: consulta Google Places y, si no está configurado o falla, devuelve las reseñas verificadas incluidas en el código. No existe un `_db/reviews.json` en la aplicación.

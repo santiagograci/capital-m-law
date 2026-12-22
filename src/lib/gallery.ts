@@ -18,7 +18,7 @@ function toGalleryBlob(object: R2ObjectBinding): GalleryBlob {
     .map((segment) => encodeURIComponent(segment))
     .join("/");
   return {
-    url: `/api/gallery/${encodedKey}`,
+    url: `/api/uploads/${encodedKey}`,
     pathname: object.key,
     size: object.size,
   };
